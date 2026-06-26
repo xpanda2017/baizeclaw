@@ -6,14 +6,10 @@ import {
   AlertCircle,
   FolderOpen,
   Copy,
-  Puzzle,
   Plus,
-  MoreHorizontal,
 } from 'lucide-react';
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { useSkillsStore } from '@/stores/skills';
@@ -27,10 +23,10 @@ import type { Skill } from '@/types/skill';
 import type { GatewayStatus } from '@/types/gateway';
 import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { resolveSkillType } from './skillType';
 import { SkillFileSections } from '@/components/file-preview/SkillFileSections';
 import type { FilePreviewTarget } from '@/components/file-preview/FilePreviewOverlay';
 import type { SkillFile } from '@/lib/skill-files';
+import { SkillListGrid } from '@/components/skills/SkillListGrid';
 
 const FilePreviewOverlayLazy = lazy(() =>
   import('@/components/file-preview/FilePreviewOverlay').then((m) => ({ default: m.FilePreviewOverlay })),
@@ -226,106 +222,6 @@ function SkillDetailDialog({
         </div>
       </SheetContent>
     </Sheet>
-  );
-}
-
-function SkillTypeBadge({ skill }: { skill: Skill }) {
-  const { t } = useTranslation('skills');
-  const type = resolveSkillType(skill);
-  if (type === 'builtIn') {
-    return (
-      <span
-        data-testid={`skills-row-type-${skill.id}`}
-        className="text-meta text-foreground/60"
-      >
-        {t(`management.type.${type}`)}
-      </span>
-    );
-  }
-  const palette: Record<Exclude<typeof type, 'builtIn'>, string> = {
-    private: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300',
-    public: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300',
-  };
-  return (
-    <span
-      data-testid={`skills-row-type-${skill.id}`}
-      className={cn(
-        'inline-flex items-center h-6 px-2.5 rounded-md text-tiny font-medium whitespace-nowrap',
-        palette[type],
-      )}
-    >
-      {t(`management.type.${type}`)}
-    </span>
-  );
-}
-
-function RowActionsMenu({
-  skill,
-  onOpenDetail,
-  onOpenFolder,
-  onCopyPath,
-  onUninstall,
-}: {
-  skill: Skill;
-  onOpenDetail: () => void;
-  onOpenFolder: () => void;
-  onCopyPath: () => void;
-  onUninstall?: () => void;
-}) {
-  const { t } = useTranslation('skills');
-  const showUninstall = canUninstallSkill(skill) && Boolean(onUninstall);
-  return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <button
-          type="button"
-          data-testid={`skills-row-actions-${skill.id}`}
-          className="h-8 w-8 inline-flex items-center justify-center rounded-full text-foreground/60 hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-          aria-label={t('management.header.actions')}
-        >
-          <MoreHorizontal className="h-4 w-4" />
-        </button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          align="end"
-          sideOffset={4}
-          className="z-50 min-w-[10rem] rounded-xl border border-black/10 dark:border-white/10 bg-surface-modal p-1 shadow-lg focus:outline-none"
-        >
-          <DropdownMenu.Item
-            onSelect={onOpenDetail}
-            className="flex cursor-pointer items-center rounded-lg px-3 py-1.5 text-meta text-foreground outline-none data-[highlighted]:bg-black/5 data-[highlighted]:dark:bg-white/5 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
-          >
-            {t('management.actions.detail')}
-          </DropdownMenu.Item>
-          <DropdownMenu.Item
-            onSelect={onOpenFolder}
-            disabled={!skill.baseDir}
-            className="flex cursor-pointer items-center rounded-lg px-3 py-1.5 text-meta text-foreground outline-none data-[highlighted]:bg-black/5 data-[highlighted]:dark:bg-white/5 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
-          >
-            {t('management.actions.openFolder')}
-          </DropdownMenu.Item>
-          <DropdownMenu.Item
-            onSelect={onCopyPath}
-            disabled={!skill.baseDir}
-            className="flex cursor-pointer items-center rounded-lg px-3 py-1.5 text-meta text-foreground outline-none data-[highlighted]:bg-black/5 data-[highlighted]:dark:bg-white/5 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
-          >
-            {t('management.actions.copyPath')}
-          </DropdownMenu.Item>
-          {showUninstall && (
-            <>
-              <DropdownMenu.Separator className="my-1 h-px bg-black/10 dark:bg-white/10" />
-              <DropdownMenu.Item
-                onSelect={() => onUninstall?.()}
-                className="flex cursor-pointer items-center rounded-lg px-3 py-1.5 text-meta text-destructive outline-none data-[highlighted]:bg-destructive/10"
-              >
-                {t('management.actions.uninstall')}
-              </DropdownMenu.Item>
-            </>
-          )}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
   );
 }
 
@@ -632,81 +528,20 @@ export function SkillsManagement() {
       )}
 
       {/* Table */}
-      <div className="flex flex-col">
-        <div className="grid grid-cols-[minmax(0,1fr)_80px_80px_70px_140px] gap-4 px-1 py-2.5 text-tiny font-medium text-foreground/55">
-          <div>{t('management.header.name')}</div>
-          <div>{t('management.header.type')}</div>
-          <div>{t('management.header.version')}</div>
-          <div>{t('management.header.status')}</div>
-          <div className="text-right pr-1">{t('management.header.actions')}</div>
-        </div>
-
-        {filteredSkills.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-            <Puzzle className="h-10 w-10 mb-4 opacity-50" />
-            <p>{searchQuery ? t('management.noSkillsSearch') : t('management.noSkillsAvailable')}</p>
-          </div>
-        ) : (
-          <div className="flex flex-col">
-            {filteredSkills.map((skill) => (
-              <div
-                key={skill.id}
-                data-testid={`skills-row-${skill.id}`}
-                className="grid grid-cols-[minmax(0,1fr)_80px_80px_70px_140px] gap-4 items-center px-1 py-3 hover:bg-black/[0.02] dark:hover:bg-white/[0.02] rounded-lg transition-colors"
-              >
-                <button
-                  type="button"
-                  onClick={() => setSelectedSkill(skill)}
-                  className="flex items-center gap-3 min-w-0 text-left"
-                >
-                  <div className="h-10 w-10 shrink-0 flex items-center justify-center text-2xl rounded-lg overflow-hidden">
-                    {skill.icon || '🧩'}
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-foreground truncate">{skill.name}</h3>
-                      {skill.isCore ? <Lock className="h-3 w-3 text-muted-foreground shrink-0" /> : null}
-                    </div>
-                    <p className="text-tiny text-muted-foreground line-clamp-1 leading-relaxed">
-                      {skill.description}
-                    </p>
-                  </div>
-                </button>
-                <div>
-                  <SkillTypeBadge skill={skill} />
-                </div>
-                <div className="text-meta font-mono text-muted-foreground">
-                  {skill.version ? `v${skill.version}` : '—'}
-                </div>
-                <div onClick={(e) => e.stopPropagation()}>
-                  <Switch
-                    checked={skill.enabled}
-                    onCheckedChange={(checked) => handleToggle(skill.id, checked)}
-                    disabled={skill.isCore}
-                  />
-                </div>
-                <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleUpdate}
-                    className="h-7 px-3 rounded-md text-tiny font-medium border border-black/10 dark:border-white/10 bg-transparent hover:bg-black/5 dark:hover:bg-white/5 shadow-none text-foreground/70 hover:text-foreground"
-                  >
-                    {t('management.update')}
-                  </Button>
-                  <RowActionsMenu
-                    skill={skill}
-                    onOpenDetail={() => setSelectedSkill(skill)}
-                    onOpenFolder={() => handleOpenSkillFolder(skill)}
-                    onCopyPath={() => handleCopyPath(skill)}
-                    onUninstall={skill.slug ? () => handleUninstall(skill.slug!) : undefined}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <SkillListGrid
+        skills={filteredSkills}
+        searchQuery={searchQuery}
+        onOpenDetail={setSelectedSkill}
+        onToggle={handleToggle}
+        onUpdate={handleUpdate}
+        onOpenFolder={handleOpenSkillFolder}
+        onCopyPath={handleCopyPath}
+        onUninstall={(skill) => {
+          if (skill.slug) {
+            void handleUninstall(skill.slug);
+          }
+        }}
+      />
 
       <SkillDetailDialog
         skill={selectedSkill}
