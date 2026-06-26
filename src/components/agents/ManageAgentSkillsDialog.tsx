@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -130,12 +129,6 @@ export function ManageAgentSkillsDialog({
           <DialogTitle className="text-lg font-semibold">
             {t('agentSkills.dialogTitle', 'Add skills for {{name}}', { name: agent.name })}
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            {t(
-              'agentSkills.dialogDescription',
-              'Pick additional skills to enable for this agent. Core skills are always available.',
-            )}
-          </DialogDescription>
 
           <div className="flex flex-col gap-2">
             <input
