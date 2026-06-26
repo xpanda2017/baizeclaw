@@ -1,0 +1,12 @@
+{
+  "tooltip": "{{appName}} - AI 助手",
+  "tooltipWithStatus": "{{appName}} - {{status}}",
+  "show": "显示 {{appName}}",
+  "quit": "退出 {{appName}}",
+  "gatewayStatus": "网关状态",
+  "running": "  运行中",
+  "quickActions": "快捷操作",
+  "openChat": "打开会话",
+  "openSettings": "打开设置",
+  "checkForUpdates": "检查更新..."
+}

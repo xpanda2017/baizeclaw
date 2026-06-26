@@ -1,0 +1,12 @@
+{
+  "tooltip": "{{appName}} - ИИ-ассистент",
+  "tooltipWithStatus": "{{appName}} - {{status}}",
+  "show": "Показать {{appName}}",
+  "quit": "Выйти из {{appName}}",
+  "gatewayStatus": "Состояние шлюза",
+  "running": "  Работает",
+  "quickActions": "Быстрые действия",
+  "openChat": "Открыть чат",
+  "openSettings": "Открыть настройки",
+  "checkForUpdates": "Проверить обновления..."
+}

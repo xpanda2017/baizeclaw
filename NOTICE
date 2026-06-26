@@ -1,0 +1,82 @@
+BaizeClaw
+Copyright 2026 BaizeClaw Contributors
+
+This product includes software originally developed as "ClawX" by the
+ClawX Project contributors.
+
+================================================================================
+ORIGINAL PROJECT (ClawX)
+================================================================================
+
+Source:        https://github.com/ValueCell-ai/ClawX
+Original name: ClawX
+License:       MIT License (see LICENSE file)
+Copyright:     (c) 2024-2026 ClawX Project contributors
+
+================================================================================
+MODIFICATIONS IN THIS FORK (BaizeClaw)
+================================================================================
+
+Project name:        BaizeClaw
+Source:              https://github.com/xpanda2017/baizeclaw
+Forked from commit:  see git history
+Fork date:           2026-06-24
+Maintainer:          BaizeClaw Contributors
+
+Modifications (since the fork point):
+  1. Project name changed from "ClawX" to "BaizeClaw" (user-visible UI,
+     documentation, and brand configuration only).
+  2. Bundled product identifier (`appId`, `productName`) updated to
+     `com.baizeclaw.app` / `BaizeClaw`.
+  3. Installation paths and binary names updated to `BaizeClaw` on Linux
+     (`/opt/BaizeClaw/`) and Windows (`BaizeClaw.exe`).
+  4. External URLs updated:
+     - Website:       https://baizeclaw.com
+     - GitHub repo:   https://github.com/xpanda2017/baizeclaw
+     - Feishu FAQ:    https://baizeclaw.feishu.cn/
+
+================================================================================
+PRESERVED FROM ORIGINAL ClawX (deliberately unchanged)
+================================================================================
+
+The following on-disk and runtime contracts are intentionally preserved to
+ensure seamless upgrades for existing ClawX users:
+
+  - User data directory: ~/.clawx/  (preserved for upgrade compatibility)
+  - Configuration files: clawx-settings.json, clawx-providers.json,
+    clawx-device-identity.json, clawx-extensions.json
+  - Log files: clawx-${timestamp}.log
+  - Gateway token prefix: clawx-<hex>
+  - Pre-installed manifest: .clawx-preinstalled.json
+  - Context file extension: *.clawx.md
+  - Markdown markers: <!-- clawx:begin/end -->
+  - Monaco editor origin: inmemory://clawx-diff/...
+  - IPC bridge: window.clawx (contextBridge)
+  - IPC channels: clawx:*
+  - Plugin identifier: clawx-openai-image
+  - Sonner toast IDs: clawx-update-available, clawx-update-downloaded
+  - CSS animations: .clawx-dialog-* keyframes
+  - E2E environment variables: CLAWX_E2E, CLAWX_USER_DATA_DIR, etc.
+  - NSIS internal labels: _clawx_*
+  - Migration function: ClawXMoveLegacyInstallDir (detects and migrates
+    legacy ClawX installs)
+  - Pnpm workspace package name: @clawx/harness
+
+================================================================================
+MIT LICENSE COMPLIANCE
+================================================================================
+
+Per the MIT License terms, this fork:
+  1. Preserves the original copyright notice (above).
+  2. Preserves the MIT license text (see LICENSE).
+  3. Clearly identifies modifications (this NOTICE file).
+  4. Does not misrepresent the origin of the software.
+  5. Does not remove or alter the original authors' attribution.
+
+================================================================================
+THIRD-PARTY DEPENDENCIES
+================================================================================
+
+BaizeClaw builds on top of OpenClaw (https://github.com/anthropics/openclaw)
+and inherits all of ClawX's third-party dependencies. See package.json for
+the complete dependency list. Each dependency retains its own license.

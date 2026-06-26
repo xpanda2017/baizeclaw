@@ -1,0 +1,161 @@
+{
+    "title": "Skills",
+    "subtitle": "Browse and manage AI capabilities",
+    "refresh": "Refresh",
+    "openFolder": "Open Skills Folder",
+    "gatewayWarning": "Gateway is not running. Local skills are still available, but runtime status is unavailable.",
+    "gatewayStarting": "Gateway is starting. Local skills are available now; runtime status will appear once it is ready.",
+    "tabs": {
+        "management": "Skills",
+        "store": "Skill Store"
+    },
+    "management": {
+        "title": "Skills",
+        "stats": "<total>{{total}}</total> skills in total, <enabled>{{enabled}}</enabled> enabled, <updatable>{{updatable}}</updatable> updatable",
+        "search": "Search skills, press ⌘ to search",
+        "createSkill": "Create Skill",
+        "createSkillToast": "Skill creation is coming soon",
+        "update": "Update",
+        "updateToast": "Skill update is coming soon",
+        "header": {
+            "name": "Skill",
+            "type": "Type",
+            "version": "Version",
+            "status": "Status",
+            "actions": "Actions"
+        },
+        "actions": {
+            "detail": "Details",
+            "openFolder": "Open Folder",
+            "copyPath": "Copy Path",
+            "uninstall": "Uninstall"
+        },
+        "type": {
+            "builtIn": "Built-in",
+            "private": "Private",
+            "public": "Public"
+        },
+        "filter": {
+            "all": "All ({{count}})",
+            "builtIn": "Built-in ({{count}})",
+            "marketplace": "Marketplace ({{count}})",
+            "enabledList": "Enabled ({{count}})",
+            "disabledList": "Disabled ({{count}})"
+        },
+        "noSkills": "No skills found",
+        "noSkillsSearch": "Try a different search term",
+        "noSkillsAvailable": "No skills available"
+    },
+    "store": {
+        "notice": "Curated, secure professional skills. For the same capability, enable only one.",
+        "categories": {
+            "featured": "Featured",
+            "office": "Office",
+            "content": "Content Creation",
+            "marketing": "Self-media Marketing",
+            "ecommerce": "E-commerce",
+            "finance": "Finance & Stocks",
+            "tech": "Tech Development",
+            "academic": "Academic & Education",
+            "lifestyle": "Lifestyle",
+            "legal": "Legal"
+        },
+        "card": {
+            "add": "Add",
+            "added": "Added",
+            "comingSoon": "This skill is coming soon"
+        },
+        "noItems": "No items in this category"
+    },
+    "search": "Search skills...",
+    "searchButton": "Search",
+    "actions": {
+        "enableVisible": "Enable Visible",
+        "disableVisible": "Disable Visible"
+    },
+    "detail": {
+        "info": "Information",
+        "config": "Configuration",
+        "description": "Description",
+        "version": "Version",
+        "author": "Author",
+        "source": "Source",
+        "coreSystem": "Core System",
+        "bundled": "Bundled",
+        "userInstalled": "User Installed",
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "apiKey": "API Key",
+        "apiKeyPlaceholder": "Enter API Key (optional)",
+        "apiKeyDesc": "The primary API key for this skill. Leave blank if not required or configured elsewhere.",
+        "envVars": "Environment Variables",
+        "addVariable": "Add Variable",
+        "noEnvVars": "No environment variables configured.",
+        "keyPlaceholder": "KEY (e.g. BASE_URL)",
+        "valuePlaceholder": "VALUE",
+        "envNote": "Note: Rows with empty keys will be automatically removed during save.",
+        "saving": "Saving...",
+        "saveConfig": "Save Configuration",
+        "configSaved": "Configuration saved",
+        "openManual": "Open Manual",
+        "openActualFolder": "Open Actual Folder",
+        "copyPath": "Copy path",
+        "pathUnavailable": "Path not available",
+        "configurable": "Configurable",
+        "uninstall": "Uninstall",
+        "enable": "Enable",
+        "disable": "Disable",
+        "sections": {
+            "title": "Contents",
+            "docs": "Docs",
+            "docsDesc": "SKILL.md and supporting docs",
+            "scripts": "Scripts",
+            "scriptsDesc": "Executable scripts and commands",
+            "hooks": "Hooks",
+            "hooksDesc": "Lifecycle hooks injected into OpenClaw",
+            "assets": "Assets",
+            "assetsDesc": "Templates, references and static files",
+            "empty": "This skill has no previewable files.",
+            "scanFailed": "Failed to scan the skill directory"
+        }
+    },
+    "source": {
+        "badge": {
+            "bundled": "Bundled dir",
+            "managed": "Managed",
+            "workspace": "Workspace",
+            "extra": "Extra dirs",
+            "plugin": "Plugin dir",
+            "agentsPersonal": "Personal .agents",
+            "agentsProject": "Project .agents",
+            "unknown": "Unknown source"
+        }
+    },
+    "toast": {
+        "enabled": "Skill enabled",
+        "disabled": "Skill disabled",
+        "installed": "Skill installed and enabled",
+        "uninstalled": "Skill uninstalled successfully",
+        "openedEditor": "Opened in editor",
+        "failedEditor": "Failed to open editor",
+        "failedSave": "Failed to save configuration",
+        "failedOpenFolder": "Failed to open skills folder",
+        "failedInstall": "Failed to install",
+        "failedUninstall": "Failed to uninstall",
+        "failedFolderNotFound": "Skills folder does not exist yet. Install a skill first.",
+        "copiedPath": "Path copied",
+        "failedCopyPath": "Failed to copy path",
+        "failedOpenActualFolder": "Failed to open actual skill folder",
+        "searchTimeoutError": "Search timed out, check network. You can also search on ClawHub.ai, download the ZIP, and extract it to \"{{path}}\"",
+        "installTimeoutError": "Installation timed out, check network. You can also download the ZIP from ClawHub.ai and extract it to \"{{path}}\"",
+        "searchRateLimitError": "Search rate limit exceeded. You can also search on ClawHub.ai, download the ZIP, and extract it to \"{{path}}\"",
+        "installRateLimitError": "Installation rate limit exceeded. You can also download the ZIP from ClawHub.ai and extract it to \"{{path}}\"",
+        "fetchTimeoutError": "Fetching skills timed out, please check your network connection.",
+        "fetchRateLimitError": "Fetching skills rate limit exceeded, please try again later.",
+        "noBatchEnableTargets": "All visible skills are already enabled.",
+        "noBatchDisableTargets": "All visible skills are already disabled.",
+        "batchEnabled": "{{count}} skills enabled.",
+        "batchDisabled": "{{count}} skills disabled.",
+        "batchPartial": "Updated {{success}} / {{total}} skills. Some items failed."
+    }
+}

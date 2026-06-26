@@ -1,0 +1,12 @@
+{
+  "tooltip": "{{appName}} - AI Assistant",
+  "tooltipWithStatus": "{{appName}} - {{status}}",
+  "show": "Show {{appName}}",
+  "quit": "Quit {{appName}}",
+  "gatewayStatus": "Gateway Status",
+  "running": "  Running",
+  "quickActions": "Quick Actions",
+  "openChat": "Open Chat",
+  "openSettings": "Open Settings",
+  "checkForUpdates": "Check for Updates..."
+}

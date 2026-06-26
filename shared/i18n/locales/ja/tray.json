@@ -1,0 +1,12 @@
+{
+  "tooltip": "{{appName}} - AI アシスタント",
+  "tooltipWithStatus": "{{appName}} - {{status}}",
+  "show": "{{appName}} を表示",
+  "quit": "{{appName}} を終了",
+  "gatewayStatus": "ゲートウェイ状態",
+  "running": "  実行中",
+  "quickActions": "クイック操作",
+  "openChat": "チャットを開く",
+  "openSettings": "設定を開く",
+  "checkForUpdates": "アップデートを確認..."
+}
