@@ -102,7 +102,7 @@ export interface AgentSummary {
   agentDir: string;
   mainSessionKey: string;
   channelTypes: string[];
-  skills?: { allowed?: string[] };
+  skills?: { allowed: string[] };
 }
 
 export interface AgentsSnapshot {
