@@ -61,7 +61,6 @@
         "selectedCount": "{{selected}} of {{total}} selected",
         "saveFailed": "Save failed: {{message}}",
         "removeFailed": "Failed to remove skill: {{message}}",
-        "gatewayReloadFailed": "Saved, but gateway reload failed — restart OpenClaw manually",
         "allCategories": "All"
     },
     "filePreview": {

@@ -135,7 +135,8 @@ describe('AgentSkillsTab', () => {
     const card = screen.getByTestId('agent-skill-card');
     await user.hover(card);
     await user.click(within(card).getByTestId('agent-skill-delete'));
-    expect(screen.getByText(/Core Skill/)).toBeTruthy();
+    // The destructive delete must NOT fire until the user confirms.
+    expect(mockUpdateAgentSkills).not.toHaveBeenCalled();
   });
 
   it('deletes non-core skill immediately', async () => {

@@ -61,7 +61,6 @@
         "selectedCount": "{{selected}} / {{total}} を選択中",
         "saveFailed": "保存に失敗しました：{{message}}",
         "removeFailed": "スキルの削除に失敗しました：{{message}}",
-        "gatewayReloadFailed": "設定は保存されましたが、ゲートウェイの再ロードに失敗しました — OpenClaw を手動で再起動してください",
         "allCategories": "すべて"
     },
     "filePreview": {

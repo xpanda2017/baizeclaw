@@ -57,19 +57,16 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
 
   const performDelete = async (skill: Skill) => {
     if (!agent) return;
-    const previousKeys = effectiveAllowedKeys;
-    const nextKeys = previousKeys.filter((k) => k !== skill.id);
+    const nextKeys = effectiveAllowedKeys.filter((k) => k !== skill.id);
     try {
       await updateAgentSkills(agent.id, nextKeys);
-      toast.success(t('agentSkills.removed', `Removed skill ${skill.name}`));
+      toast.success(t('agentSkills.removed', 'Removed skill {{name}}', { name: skill.name }));
     } catch (error) {
       toast.error(
-        t('agentSkills.removeFailed', 'Failed to remove skill: {message}', {
+        t('agentSkills.removeFailed', 'Failed to remove skill: {{message}}', {
           message: error instanceof Error ? error.message : String(error),
         }),
       );
-      // The store did not update; re-render will reflect previousKeys naturally.
-      void previousKeys;
     }
   };
 
@@ -81,7 +78,7 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-black/5 px-4 py-2 dark:border-white/10">
         <h2 className="truncate text-sm font-semibold">
-          {t('agentSkills.tabTitle', `Skills · {name}`, { name: agent.name })}
+          {t('agentSkills.tabTitle', `Skills · {{name}}`, { name: agent.name })}
         </h2>
         <Button
           size="sm"
@@ -119,7 +116,7 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
       <ConfirmDialog
         open={pendingDelete !== null}
         title={t('agentSkills.deleteConfirmTitle', 'Delete core skill')}
-        message={t('agentSkills.deleteConfirmBody', `Core skill {name} is critical. Remove it anyway?`, {
+        message={t('agentSkills.deleteConfirmBody', `Core skill {{name}} is critical. Remove it anyway?`, {
           name: pendingDelete?.name ?? '',
         })}
         confirmLabel={t('agentSkills.deleteConfirmTitle', 'Delete')}
