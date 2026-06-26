@@ -50,17 +50,17 @@
         }
     },
     "agentSkills": {
-        "tabTitle": "Skills · {name}",
+        "tabTitle": "Skills · {{name}}",
         "addButton": "Add skill",
         "emptyState": "No skills configured for this agent",
         "coreLocked": "Core skill, deletion requires confirmation",
         "deleteConfirmTitle": "Delete core skill",
-        "deleteConfirmBody": "「{name}」 is a core skill critical to the system. Remove it anyway?",
-        "removed": "Removed skill 「{name}」",
-        "dialogTitle": "Add skills for {name}",
-        "selectedCount": "{selected} of {total} selected",
-        "saveFailed": "Save failed: {message}",
-        "removeFailed": "Failed to remove skill: {message}",
+        "deleteConfirmBody": "「{{name}}」 is a core skill critical to the system. Remove it anyway?",
+        "removed": "Removed skill 「{{name}}」",
+        "dialogTitle": "Add skills for {{name}}",
+        "selectedCount": "{{selected}} of {{total}} selected",
+        "saveFailed": "Save failed: {{message}}",
+        "removeFailed": "Failed to remove skill: {{message}}",
         "gatewayReloadFailed": "Saved, but gateway reload failed — restart OpenClaw manually"
     },
     "filePreview": {

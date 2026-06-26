@@ -50,17 +50,17 @@
         }
     },
     "agentSkills": {
-        "tabTitle": "スキル · {name}",
+        "tabTitle": "スキル · {{name}}",
         "addButton": "スキルを追加",
         "emptyState": "このデジタル従業員にはスキルが設定されていません",
         "coreLocked": "コアスキル — 削除には確認が必要です",
         "deleteConfirmTitle": "コアスキルを削除",
-        "deleteConfirmBody": "「{name}」はシステムに必要なコアスキルです。本当に削除しますか？",
-        "removed": "スキル「{name}」を削除しました",
-        "dialogTitle": "「{name}」にスキルを追加",
-        "selectedCount": "{selected} / {total} を選択中",
-        "saveFailed": "保存に失敗しました：{message}",
-        "removeFailed": "スキルの削除に失敗しました：{message}",
+        "deleteConfirmBody": "「{{name}}」はシステムに必要なコアスキルです。本当に削除しますか？",
+        "removed": "スキル「{{name}}」を削除しました",
+        "dialogTitle": "「{{name}}」にスキルを追加",
+        "selectedCount": "{{selected}} / {{total}} を選択中",
+        "saveFailed": "保存に失敗しました：{{message}}",
+        "removeFailed": "スキルの削除に失敗しました：{{message}}",
         "gatewayReloadFailed": "設定は保存されましたが、ゲートウェイの再ロードに失敗しました — OpenClaw を手動で再起動してください"
     },
     "filePreview": {

@@ -50,17 +50,17 @@
         }
     },
     "agentSkills": {
-        "tabTitle": "Навыки · {name}",
+        "tabTitle": "Навыки · {{name}}",
         "addButton": "Добавить навык",
         "emptyState": "Для этого цифрового сотрудника не настроено ни одного навыка",
         "coreLocked": "Системный навык — для удаления требуется подтверждение",
         "deleteConfirmTitle": "Удалить системный навык",
-        "deleteConfirmBody": "«{name}» — системный навык, необходимый для работы. Удалить его?",
-        "removed": "Навык «{name}» удалён",
-        "dialogTitle": "Добавить навыки для {name}",
-        "selectedCount": "Выбрано {selected} из {total}",
-        "saveFailed": "Не удалось сохранить: {message}",
-        "removeFailed": "Не удалось удалить навык: {message}",
+        "deleteConfirmBody": "«{{name}}» — системный навык, необходимый для работы. Удалить его?",
+        "removed": "Навык «{{name}}» удалён",
+        "dialogTitle": "Добавить навыки для {{name}}",
+        "selectedCount": "Выбрано {{selected}} из {{total}}",
+        "saveFailed": "Не удалось сохранить: {{message}}",
+        "removeFailed": "Не удалось удалить навык: {{message}}",
         "gatewayReloadFailed": "Настройки сохранены, но перезагрузка шлюза не удалась — перезапустите OpenClaw вручную"
     },
     "filePreview": {
