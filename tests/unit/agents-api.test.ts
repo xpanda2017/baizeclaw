@@ -102,4 +102,19 @@ describe('agents.updateSkills IPC', () => {
 
     await expect(api.updateSkills({ id: 'main' } as never)).rejects.toThrow();
   });
+
+  it('filters non-string entries from allowed', async () => {
+    const api = createAgentsApi({
+      gatewayManager: {
+        getStatus: () => gatewayStatus,
+        debouncedReload: debouncedReloadMock,
+        restart: vi.fn(),
+      } as never,
+    });
+
+    // Cast to bypass TS — tests the runtime defense-in-depth filter
+    await api.updateSkills({ id: 'main', allowed: ['web-search', 42, null, 'pdf'] } as never);
+
+    expect(updateAgentSkillsAllowedMock).toHaveBeenCalledWith('main', ['web-search', 'pdf']);
+  });
 });
