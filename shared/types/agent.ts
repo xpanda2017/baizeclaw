@@ -10,6 +10,12 @@ export interface AgentSummary {
   agentDir: string;
   mainSessionKey: string;
   channelTypes: string[];
+  /**
+   * Per-agent skill allowlist. Absent on legacy agents; the renderer
+   * derives an effective allowlist via `computeAgentSkillDefault` in that
+   * case.
+   */
+  skills?: { allowed: string[] };
 }
 
 export interface AgentsSnapshot {
