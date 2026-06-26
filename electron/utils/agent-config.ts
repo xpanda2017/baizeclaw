@@ -9,6 +9,16 @@ import * as logger from './logger';
 import { toUiChannelType } from './channel-alias';
 import { ensureBaizeClawIdentityFile } from './openclaw-workspace';
 
+const SKILL_KEY_PATTERN = /^[a-z0-9][a-z0-9_-]*$/;
+
+function validateSkillKeys(keys: readonly string[]): void {
+  for (const key of keys) {
+    if (typeof key !== 'string' || !SKILL_KEY_PATTERN.test(key)) {
+      throw new Error(`Invalid skill key: ${JSON.stringify(key)}`);
+    }
+  }
+}
+
 const MAIN_AGENT_ID = 'main';
 
 const MAIN_AGENT_NAME = '主龙虾';
@@ -46,6 +56,7 @@ interface AgentListEntry extends Record<string, unknown> {
   workspace?: string;
   agentDir?: string;
   model?: string | AgentModelConfig;
+  skills?: { allowed?: string[] };
 }
 
 interface AgentsConfig extends Record<string, unknown> {
@@ -91,6 +102,7 @@ export interface AgentSummary {
   agentDir: string;
   mainSessionKey: string;
   channelTypes: string[];
+  skills?: { allowed?: string[] };
 }
 
 export interface AgentsSnapshot {
@@ -530,6 +542,7 @@ async function buildSnapshotFromConfig(config: AgentConfigDocument, preloadedCha
       channelTypes: configuredChannels
         .filter((ct) => ownedChannels.has(ct))
         .map((channelType) => toUiChannelType(channelType)),
+      ...(entry.skills?.allowed ? { skills: { allowed: [...entry.skills.allowed] } } : {}),
     };
   });
 
@@ -689,6 +702,39 @@ export async function updateAgentModel(agentId: string, modelRef: string | null)
 
     await writeOpenClawConfig(config);
     logger.info('Updated agent model', { agentId, modelRef: normalizedModelRef || null });
+    return buildSnapshotFromConfig(config);
+  });
+}
+
+export async function updateAgentSkillsAllowed(
+  agentId: string,
+  allowedKeys: readonly string[],
+): Promise<AgentsSnapshot> {
+  validateSkillKeys(allowedKeys);
+  return withConfigLock(async () => {
+    const config = await readOpenClawConfig() as AgentConfigDocument;
+    const { agentsConfig, entries } = normalizeAgentsConfig(config);
+    const index = entries.findIndex((entry) => entry.id === agentId);
+    if (index === -1) {
+      throw new Error(`Agent "${agentId}" not found`);
+    }
+
+    const nextEntry: AgentListEntry = { ...entries[index] };
+    if (allowedKeys.length === 0) {
+      delete nextEntry.skills;
+    } else {
+      nextEntry.skills = { allowed: Array.from(new Set(allowedKeys)) };
+    }
+
+    entries[index] = nextEntry;
+
+    config.agents = {
+      ...agentsConfig,
+      list: entries,
+    };
+
+    await writeOpenClawConfig(config);
+    logger.info('Updated agent skills allowlist', { agentId, count: allowedKeys.length });
     return buildSnapshotFromConfig(config);
   });
 }

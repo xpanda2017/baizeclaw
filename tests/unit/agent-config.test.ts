@@ -569,4 +569,80 @@ describe('agent config lifecycle', () => {
 
     await expect(readFile(join(testHome, '.openclaw', 'workspace-research', 'IDENTITY.md'), 'utf8')).resolves.toContain('BaizeClaw');
   });
+
+  describe('updateAgentSkillsAllowed', () => {
+    beforeEach(async () => {
+      vi.resetModules();
+      vi.restoreAllMocks();
+      await rm(testHome, { recursive: true, force: true });
+      await rm(testUserData, { recursive: true, force: true });
+    });
+
+    it('writes skills.allowed into the agent entry', async () => {
+      await writeOpenClawJson({
+        agents: {
+          list: [
+            { id: 'main', name: 'Main', default: true },
+            { id: 'test3', name: 'test3' },
+          ],
+        },
+      });
+
+      const { updateAgentSkillsAllowed } = await import('@electron/utils/agent-config');
+      const snapshot = await updateAgentSkillsAllowed('test3', ['web-search', 'pdf']);
+
+      const test3 = snapshot.agents.find((a) => a.id === 'test3');
+      expect(test3?.skills).toEqual({ allowed: ['web-search', 'pdf'] });
+    });
+
+    it('removes skills.allowed when allowed array is empty', async () => {
+      await writeOpenClawJson({
+        agents: {
+          list: [
+            { id: 'main', name: 'Main', default: true, skills: { allowed: ['old'] } },
+          ],
+        },
+      });
+
+      const { updateAgentSkillsAllowed } = await import('@electron/utils/agent-config');
+      const snapshot = await updateAgentSkillsAllowed('main', []);
+
+      expect(snapshot.agents.find((a) => a.id === 'main')?.skills).toBeUndefined();
+    });
+
+    it('overwrites existing skills.allowed', async () => {
+      await writeOpenClawJson({
+        agents: {
+          list: [
+            { id: 'main', name: 'Main', default: true, skills: { allowed: ['old1', 'old2'] } },
+          ],
+        },
+      });
+
+      const { updateAgentSkillsAllowed } = await import('@electron/utils/agent-config');
+      const snapshot = await updateAgentSkillsAllowed('main', ['new1']);
+
+      expect(snapshot.agents.find((a) => a.id === 'main')?.skills).toEqual({ allowed: ['new1'] });
+    });
+
+    it('throws when agent id does not exist', async () => {
+      await writeOpenClawJson({
+        agents: { list: [{ id: 'main', name: 'Main', default: true }] },
+      });
+
+      const { updateAgentSkillsAllowed } = await import('@electron/utils/agent-config');
+      await expect(updateAgentSkillsAllowed('does-not-exist', ['x'])).rejects.toThrow(/not found/);
+    });
+
+    it('rejects illegal skill keys', async () => {
+      await writeOpenClawJson({
+        agents: { list: [{ id: 'main', name: 'Main', default: true }] },
+      });
+
+      const { updateAgentSkillsAllowed } = await import('@electron/utils/agent-config');
+      await expect(updateAgentSkillsAllowed('main', ['has space'])).rejects.toThrow();
+      await expect(updateAgentSkillsAllowed('main', ['../escape'])).rejects.toThrow();
+      await expect(updateAgentSkillsAllowed('main', [''])).rejects.toThrow();
+    });
+  });
 });
