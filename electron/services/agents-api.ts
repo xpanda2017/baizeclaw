@@ -10,6 +10,7 @@ import {
   resolveAccountIdForAgent,
   updateAgentModel,
   updateAgentName,
+  updateAgentSkillsAllowed,
 } from '../utils/agent-config';
 import { deleteChannelAccountConfig } from '../utils/channel-config';
 import { ensureBaizeClawContext } from '../utils/openclaw-workspace';
@@ -77,6 +78,16 @@ export function createAgentsApi(ctx: AgentsApiContext): CompleteHostServiceRegis
       } catch (syncError) {
         console.warn('[agents] Failed to sync runtime after updating agent model:', syncError);
       }
+      return { success: true, ...snapshot };
+    },
+    updateSkills: async (payload) => {
+      const agentId = requireString(payload, 'id');
+      if (!isRecord(payload) || !Array.isArray(payload.allowed)) {
+        throw new Error('allowed must be an array of skill keys');
+      }
+      const allowed = payload.allowed.filter((k): k is string => typeof k === 'string');
+      const snapshot = await updateAgentSkillsAllowed(agentId, allowed);
+      scheduleGatewayReload(ctx, 'update-agent-skills');
       return { success: true, ...snapshot };
     },
     delete: async (payload) => {

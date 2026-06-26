@@ -243,6 +243,7 @@ export type AgentUpdatePayload = { id: string; name: string };
 export type AgentUpdateModelPayload = { id: string; modelRef: string | null };
 export type AgentIdPayload = { id: string };
 export type AgentChannelPayload = { id: string; channelType: string };
+export type AgentUpdateSkillsPayload = { id: string; allowed: string[] };
 
 export type DiagnosticsGatewaySnapshotResult = JsonRecord;
 
@@ -753,6 +754,7 @@ export type HostApiContract = {
     delete: (payload: AgentIdPayload) => AgentSnapshotResult;
     assignChannel: (payload: AgentChannelPayload) => AgentSnapshotResult;
     removeChannel: (payload: AgentChannelPayload) => AgentSnapshotResult;
+    updateSkills: (payload: AgentUpdateSkillsPayload) => AgentSnapshotResult;
   };
   diagnostics: {
     gatewaySnapshot: () => DiagnosticsGatewaySnapshotResult;
