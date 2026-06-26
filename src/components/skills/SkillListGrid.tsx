@@ -6,8 +6,8 @@
  * NOTE: This component is intentionally close in shape to the
  * `SkillsManagement` inline table it replaces (header row + rows
  * with name/type/version/status/actions columns), NOT a card grid.
- * A future per-agent allowlist dialog (Task ? of 14) may extract a
- * different, more card-oriented grid from this same area.
+ * The per-agent allowlist dialog (Task 11) builds its own card grid
+ * on top of `SkillCard` rather than reusing this table component.
  */
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Lock, MoreHorizontal, Puzzle } from 'lucide-react';
