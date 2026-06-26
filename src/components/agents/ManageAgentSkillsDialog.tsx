@@ -75,7 +75,9 @@ export function ManageAgentSkillsDialog({
 
   // Re-seed draft when dialog opens or the upstream allowlist changes
   // (e.g. user switches to a different agent in the parent).
+  // TODO: replace with `key={open}` on the parent mount, or move draft state up.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDraft(new Set(initialAllowed));
   }, [initialAllowed, open]);
 
