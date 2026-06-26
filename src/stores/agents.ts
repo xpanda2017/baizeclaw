@@ -16,6 +16,7 @@ interface AgentsState {
   createAgent: (name: string, options?: { inheritWorkspace?: boolean }) => Promise<void>;
   updateAgent: (agentId: string, name: string) => Promise<void>;
   updateAgentModel: (agentId: string, modelRef: string | null) => Promise<void>;
+  updateAgentSkills: (agentId: string, allowed: string[]) => Promise<void>;
   deleteAgent: (agentId: string) => Promise<void>;
   assignChannel: (agentId: string, channelType: ChannelType) => Promise<void>;
   removeChannel: (agentId: string, channelType: ChannelType) => Promise<void>;
@@ -85,6 +86,17 @@ export const useAgentsStore = create<AgentsState>((set) => ({
     set({ error: null });
     try {
       const snapshot = await hostApi.agents.updateModel(agentId, modelRef);
+      set(applySnapshot(snapshot));
+    } catch (error) {
+      set({ error: String(error) });
+      throw error;
+    }
+  },
+
+  updateAgentSkills: async (agentId: string, allowed: string[]) => {
+    set({ error: null });
+    try {
+      const snapshot = await hostApi.agents.updateSkills(agentId, { allowed });
       set(applySnapshot(snapshot));
     } catch (error) {
       set({ error: String(error) });

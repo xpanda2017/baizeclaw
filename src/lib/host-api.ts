@@ -187,6 +187,9 @@ export const hostApi = {
     updateModel: (id: string, modelRef: string | null) => (
       invokeHost('agents', 'updateModel', { id, modelRef })
     ),
+    updateSkills: (id: string, input: { allowed: string[] }) => (
+      invokeHost('agents', 'updateSkills', { id, ...input })
+    ),
     delete: (id: string) => invokeHost('agents', 'delete', { id }),
     assignChannel: (id: string, channelType: string) => (
       invokeHost('agents', 'assignChannel', { id, channelType })
