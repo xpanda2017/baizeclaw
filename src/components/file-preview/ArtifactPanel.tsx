@@ -18,7 +18,7 @@
  */
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { cn } from '@/lib/utils';
-import { Eye, FileEdit, FolderOpen, FolderTree, X } from 'lucide-react';
+import { Eye, FileEdit, FolderOpen, FolderTree, Puzzle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,7 @@ import { useArtifactPanel } from '@/stores/artifact-panel';
 import type { FilePreviewTarget } from './types';
 import { FilePreviewBody } from './FilePreviewBody';
 import { WorkspaceBrowserBody } from './WorkspaceBrowserBody';
+import { AgentSkillsTab } from '@/components/agents/AgentSkillsTab';
 import { WORKSPACE_BROWSER_ENABLED } from './workspace-browser-config';
 
 export interface ArtifactPanelProps {
@@ -105,6 +106,13 @@ export function ArtifactPanel({ files, agent, runStartedAt, refreshSignal }: Art
               onClick={() => setTab('browser')}
             />
           )}
+          <PanelTabButton
+            testId="artifact-panel-tab-skills"
+            icon={<Puzzle className="h-3.5 w-3.5" />}
+            label={t('artifactPanel.tabs.skills', '技能')}
+            active={visibleTab === 'skills'}
+            onClick={() => setTab('skills')}
+          />
         </div>
         <Button
           type="button"
@@ -140,6 +148,9 @@ export function ArtifactPanel({ files, agent, runStartedAt, refreshSignal }: Art
             />
           </div>
         )}
+        <div className={cn('h-full min-h-0', visibleTab !== 'skills' && 'hidden')}>
+          <AgentSkillsTab agent={agent} />
+        </div>
       </div>
     </div>
   );
