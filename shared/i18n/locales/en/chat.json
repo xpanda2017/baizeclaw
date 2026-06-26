@@ -33,7 +33,8 @@
         "tabs": {
             "changes": "Changes",
             "preview": "Preview",
-            "browser": "Workspace"
+            "browser": "Workspace",
+            "skills": "Skills"
         },
         "actions": {
             "back": "Back to list"
@@ -47,6 +48,20 @@
             "emptyTitle": "No file selected",
             "emptyHint": "Click a file card in the chat first; the selected file will preview here."
         }
+    },
+    "agentSkills": {
+        "tabTitle": "Skills · {name}",
+        "addButton": "Add skill",
+        "emptyState": "No skills configured for this agent",
+        "coreLocked": "Core skill, deletion requires confirmation",
+        "deleteConfirmTitle": "Delete core skill",
+        "deleteConfirmBody": "「{name}」 is a core skill critical to the system. Remove it anyway?",
+        "removed": "Removed skill 「{name}」",
+        "dialogTitle": "Add skills for {name}",
+        "selectedCount": "{selected} of {total} selected",
+        "saveFailed": "Save failed: {message}",
+        "removeFailed": "Failed to remove skill: {message}",
+        "gatewayReloadFailed": "Saved, but gateway reload failed — restart OpenClaw manually"
     },
     "filePreview": {
         "tabs": {
