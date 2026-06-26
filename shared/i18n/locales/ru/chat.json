@@ -61,7 +61,8 @@
         "selectedCount": "Выбрано {{selected}} из {{total}}",
         "saveFailed": "Не удалось сохранить: {{message}}",
         "removeFailed": "Не удалось удалить навык: {{message}}",
-        "gatewayReloadFailed": "Настройки сохранены, но перезагрузка шлюза не удалась — перезапустите OpenClaw вручную"
+        "gatewayReloadFailed": "Настройки сохранены, но перезагрузка шлюза не удалась — перезапустите OpenClaw вручную",
+        "allCategories": "Все"
     },
     "filePreview": {
         "tabs": {

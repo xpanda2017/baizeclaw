@@ -179,7 +179,7 @@ export function ManageAgentSkillsDialog({
                     data-testid="agent-skills-dialog-card"
                     data-skill-id={skill.id}
                     className={cn(
-                      'group/agent-skill-card block w-full rounded-lg text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                      'block w-full rounded-lg text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                       locked && 'cursor-not-allowed opacity-60',
                       selectedAlready && 'ring-2 ring-primary',
                     )}
