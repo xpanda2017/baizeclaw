@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentSummary } from '@/types/agent';
@@ -63,11 +63,11 @@ vi.mock('@/stores/agents', () => ({
 
 import { AgentSkillsTab } from '@/components/agents/AgentSkillsTab';
 
-function makeSkill(overrides: Partial<Skill>): Skill {
+function makeSkill(overrides: Partial<Skill> = {}): Skill {
   return {
     id: overrides.id ?? 'skill-x',
     name: overrides.name ?? 'Skill X',
-    description: overrides.description ?? 'Description',
+    description: overrides.description ?? 'A description',
     enabled: overrides.enabled ?? true,
     isCore: overrides.isCore ?? false,
     ...overrides,
@@ -76,8 +76,8 @@ function makeSkill(overrides: Partial<Skill>): Skill {
 
 function makeAgent(overrides: Partial<AgentSummary> = {}): AgentSummary {
   return {
-    id: 'main',
-    name: 'Main',
+    id: overrides.id ?? 'main',
+    name: overrides.name ?? 'Main',
     isDefault: true,
     modelDisplay: 'gpt-4',
     inheritedModel: false,
@@ -86,7 +86,17 @@ function makeAgent(overrides: Partial<AgentSummary> = {}): AgentSummary {
     mainSessionKey: 'desk:main',
     channelTypes: [],
     ...overrides,
-  };
+  } as AgentSummary;
+}
+
+function findCardBySkillId(skillId: string) {
+  const card = screen
+    .getAllByTestId('agent-skill-card')
+    .find((el) => el.getAttribute('data-skill-id') === skillId);
+  if (!card) {
+    throw new Error(`Card with data-skill-id="${skillId}" not found`);
+  }
+  return card;
 }
 
 describe('AgentSkillsTab', () => {
@@ -96,25 +106,100 @@ describe('AgentSkillsTab', () => {
     mockFetchSkills.mockReset();
   });
 
-  it('renders empty state when no skills configured', () => {
-    mockSkills.push(makeSkill({ id: 'a', enabled: true }));
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: [] } })} />);
-    expect(screen.getByText(/No skills configured/i)).toBeTruthy();
+  it('renders all available skills (not just allowed ones)', () => {
+    mockSkills.push(
+      makeSkill({ id: 'a', enabled: true }),
+      makeSkill({ id: 'b', enabled: true }),
+      makeSkill({ id: 'c', isCore: true }),
+    );
+    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['a', 'c'] } })} />);
+    expect(screen.getAllByTestId('agent-skill-card')).toHaveLength(3);
+    expect(screen.getAllByTestId('agent-skill-switch').length).toBeGreaterThanOrEqual(3);
   });
 
-  it('renders full skill name without truncation', () => {
-    mockSkills.push(makeSkill({ id: 'long', name: 'this-is-a-very-long-skill-name-without-truncation', enabled: true }));
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['long'] } })} />);
-    expect(screen.getByText('this-is-a-very-long-skill-name-without-truncation')).toBeTruthy();
-  });
-
-  it('renders all allowed skills as cards', () => {
+  it('reflects enabled state via Switch data-state', () => {
     mockSkills.push(
       makeSkill({ id: 'a', enabled: true }),
       makeSkill({ id: 'b', enabled: true }),
     );
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['a', 'b'] } })} />);
-    expect(screen.getAllByTestId('agent-skill-card')).toHaveLength(2);
+    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['a'] } })} />);
+    const cardA = findCardBySkillId('a');
+    const cardB = findCardBySkillId('b');
+    const swA = within(cardA).getByTestId('agent-skill-switch');
+    const swB = within(cardB).getByTestId('agent-skill-switch');
+    expect(swA.getAttribute('data-state')).toBe('checked');
+    expect(swB.getAttribute('data-state')).toBe('unchecked');
+  });
+
+  it('enable toggle: adds skill to allowlist and calls updateAgentSkills', async () => {
+    const user = userEvent.setup();
+    mockUpdateAgentSkills.mockResolvedValue(undefined);
+    mockSkills.push(makeSkill({ id: 'a', enabled: true }));
+    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: [] } })} />);
+    const card = findCardBySkillId('a');
+    const sw = within(card).getByTestId('agent-skill-switch');
+    await user.click(sw);
+    expect(mockUpdateAgentSkills).toHaveBeenCalledTimes(1);
+    expect(mockUpdateAgentSkills).toHaveBeenCalledWith('main', ['a']);
+  });
+
+  it('disable toggle (non-core): removes skill from allowlist immediately', async () => {
+    const user = userEvent.setup();
+    mockUpdateAgentSkills.mockResolvedValue(undefined);
+    mockSkills.push(makeSkill({ id: 'a', enabled: true }));
+    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['a'] } })} />);
+    const card = findCardBySkillId('a');
+    const sw = within(card).getByTestId('agent-skill-switch');
+    await user.click(sw);
+    expect(mockUpdateAgentSkills).toHaveBeenCalledTimes(1);
+    expect(mockUpdateAgentSkills).toHaveBeenCalledWith('main', []);
+    expect(screen.queryByTestId('confirm-dialog-confirm-button')).toBeNull();
+  });
+
+  it('disable toggle (core): opens confirm dialog, does NOT call updateAgentSkills yet', async () => {
+    const user = userEvent.setup();
+    mockUpdateAgentSkills.mockResolvedValue(undefined);
+    mockSkills.push(makeSkill({ id: 'core', isCore: true, name: 'Core Skill' }));
+    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['core'] } })} />);
+    const card = findCardBySkillId('core');
+    const sw = within(card).getByTestId('agent-skill-switch');
+    await user.click(sw);
+    expect(mockUpdateAgentSkills).not.toHaveBeenCalled();
+    const confirmBtn = await screen.findByTestId('confirm-dialog-confirm-button');
+    expect(confirmBtn).toBeTruthy();
+  });
+
+  it('confirm dialog: clicking confirm calls updateAgentSkills to remove core skill', async () => {
+    const user = userEvent.setup();
+    mockUpdateAgentSkills.mockResolvedValue(undefined);
+    mockSkills.push(makeSkill({ id: 'core', isCore: true, name: 'Core Skill' }));
+    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['core'] } })} />);
+    const card = findCardBySkillId('core');
+    const sw = within(card).getByTestId('agent-skill-switch');
+    await user.click(sw);
+    const confirmBtn = await screen.findByTestId('confirm-dialog-confirm-button');
+    await user.click(confirmBtn);
+    expect(mockUpdateAgentSkills).toHaveBeenCalledTimes(1);
+    expect(mockUpdateAgentSkills).toHaveBeenCalledWith('main', []);
+    await waitFor(() => {
+      expect(screen.queryByTestId('confirm-dialog-confirm-button')).toBeNull();
+    });
+  });
+
+  it('confirm dialog: clicking cancel keeps allowlist unchanged', async () => {
+    const user = userEvent.setup();
+    mockUpdateAgentSkills.mockResolvedValue(undefined);
+    mockSkills.push(makeSkill({ id: 'core', isCore: true, name: 'Core Skill' }));
+    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['core'] } })} />);
+    const card = findCardBySkillId('core');
+    const sw = within(card).getByTestId('agent-skill-switch');
+    await user.click(sw);
+    const cancelBtn = await screen.findByTestId('confirm-dialog-cancel-button');
+    await user.click(cancelBtn);
+    expect(mockUpdateAgentSkills).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(screen.queryByTestId('confirm-dialog-cancel-button')).toBeNull();
+    });
   });
 
   it('uses smart-default when skills.allowed is absent', () => {
@@ -124,29 +209,29 @@ describe('AgentSkillsTab', () => {
       makeSkill({ id: 'c', enabled: false }),
     );
     render(<AgentSkillsTab agent={makeAgent()} />);
-    // a (globally enabled) + b (core) → 2 cards
-    expect(screen.getAllByTestId('agent-skill-card')).toHaveLength(2);
+    expect(screen.getAllByTestId('agent-skill-card')).toHaveLength(3);
+    const cardA = findCardBySkillId('a');
+    const cardB = findCardBySkillId('b');
+    const cardC = findCardBySkillId('c');
+    expect(within(cardA).getByTestId('agent-skill-switch').getAttribute('data-state')).toBe(
+      'checked',
+    );
+    expect(within(cardB).getByTestId('agent-skill-switch').getAttribute('data-state')).toBe(
+      'checked',
+    );
+    expect(within(cardC).getByTestId('agent-skill-switch').getAttribute('data-state')).toBe(
+      'unchecked',
+    );
   });
 
-  it('shows confirmation dialog when deleting isCore skill', async () => {
-    const user = userEvent.setup();
-    mockSkills.push(makeSkill({ id: 'core', isCore: true, name: 'Core Skill' }));
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['core'] } })} />);
-    const card = screen.getByTestId('agent-skill-card');
-    await user.hover(card);
-    await user.click(within(card).getByTestId('agent-skill-delete'));
-    // The destructive delete must NOT fire until the user confirms.
-    expect(mockUpdateAgentSkills).not.toHaveBeenCalled();
+  it('renders empty state when allSkills is empty', () => {
+    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['a'] } })} />);
+    expect(screen.getByText(/No skills configured/i)).toBeTruthy();
   });
 
-  it('deletes non-core skill immediately', async () => {
-    const user = userEvent.setup();
-    mockUpdateAgentSkills.mockResolvedValue(undefined);
-    mockSkills.push(makeSkill({ id: 'plain', name: 'Plain' }));
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['plain'] } })} />);
-    const card = screen.getByTestId('agent-skill-card');
-    await user.hover(card);
-    await user.click(within(card).getByTestId('agent-skill-delete'));
-    expect(mockUpdateAgentSkills).toHaveBeenCalledWith('main', []);
+  it('renders empty state when agent is null', () => {
+    mockSkills.push(makeSkill({ id: 'a', enabled: true }));
+    render(<AgentSkillsTab agent={null} />);
+    expect(screen.getByText(/No skills configured/i)).toBeTruthy();
   });
 });
