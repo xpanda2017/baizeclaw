@@ -43,6 +43,19 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
     [effectiveAllowedKeys],
   );
 
+  const sortedSkills = useMemo(() => {
+    const allowed: Skill[] = [];
+    const notAllowed: Skill[] = [];
+    for (const skill of allSkills) {
+      if (allowedSet.has(skill.id)) {
+        allowed.push(skill);
+      } else {
+        notAllowed.push(skill);
+      }
+    }
+    return [...allowed, ...notAllowed];
+  }, [allSkills, allowedSet]);
+
   const handleToggle = async (skill: Skill, nextEnabled: boolean) => {
     if (!agent) return;
     // Disabling a core skill requires explicit confirmation
@@ -97,8 +110,8 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
             {t('agentSkills.emptyState', 'No skills configured for this agent')}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {allSkills.map((skill) => (
+          <div className="flex flex-col">
+            {sortedSkills.map((skill) => (
               <SkillCard
                 key={skill.id}
                 skill={skill}
