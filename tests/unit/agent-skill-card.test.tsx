@@ -37,7 +37,7 @@ describe('SkillCard', () => {
     expect(screen.getByText('Browser automation')).toBeTruthy();
   });
 
-  it('renders full skill name without truncation', () => {
+  it('renders skill name (truncation allowed in row layout)', () => {
     const longName = 'this-is-a-very-long-skill-name-without-truncation';
     render(
       <SkillCard
@@ -124,5 +124,31 @@ describe('SkillCard', () => {
     );
     expect(screen.getByText('no-desc')).toBeTruthy();
     expect(screen.getByTestId('agent-skill-card')).toBeTruthy();
+  });
+
+  it('applies row layout (flex items-center)', () => {
+    render(
+      <SkillCard
+        skill={makeSkill()}
+        enabled={true}
+        onToggle={() => {}}
+      />,
+    );
+    const card = screen.getByTestId('agent-skill-card');
+    const className = card.className;
+    expect(className).toContain('flex');
+    expect(className).toContain('items-center');
+  });
+
+  it('applies core-skill background for core skills', () => {
+    render(
+      <SkillCard
+        skill={makeSkill({ isCore: true })}
+        enabled={true}
+        onToggle={() => {}}
+      />,
+    );
+    const card = screen.getByTestId('agent-skill-card');
+    expect(card.className).toContain('bg-primary/5');
   });
 });
