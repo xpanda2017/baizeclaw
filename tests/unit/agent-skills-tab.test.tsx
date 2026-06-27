@@ -234,4 +234,19 @@ describe('AgentSkillsTab', () => {
     render(<AgentSkillsTab agent={null} />);
     expect(screen.getByText(/No skills configured/i)).toBeTruthy();
   });
+
+  it('sorts enabled skills before disabled ones (allowlist first)', () => {
+    // allSkills 顺序：a (普通, 不在 allowed), b (普通, 在 allowed), c (普通, 不在 allowed), d (普通, 在 allowed)
+    // 期望渲染顺序：b, d, a, c（先 allowed 再 notAllowed）
+    mockSkills.push(
+      makeSkill({ id: 'a', name: 'Alpha' }),
+      makeSkill({ id: 'b', name: 'Bravo' }),
+      makeSkill({ id: 'c', name: 'Charlie' }),
+      makeSkill({ id: 'd', name: 'Delta' }),
+    );
+    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['b', 'd'] } })} />);
+    const cards = screen.getAllByTestId('agent-skill-card');
+    const order = cards.map((el) => el.getAttribute('data-skill-id'));
+    expect(order).toEqual(['b', 'd', 'a', 'c']);
+  });
 });
