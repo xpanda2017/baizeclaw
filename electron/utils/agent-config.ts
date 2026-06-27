@@ -46,6 +46,7 @@ interface AgentModelConfig {
 interface AgentDefaultsConfig {
   workspace?: string;
   model?: string | AgentModelConfig;
+  skills?: string[];
   [key: string]: unknown;
 }
 
@@ -56,7 +57,7 @@ interface AgentListEntry extends Record<string, unknown> {
   workspace?: string;
   agentDir?: string;
   model?: string | AgentModelConfig;
-  skills?: { allowed?: string[] };
+  skills?: string[];
 }
 
 interface AgentsConfig extends Record<string, unknown> {
@@ -102,13 +103,14 @@ export interface AgentSummary {
   agentDir: string;
   mainSessionKey: string;
   channelTypes: string[];
-  skills?: { allowed: string[] };
+  skills?: string[];
 }
 
 export interface AgentsSnapshot {
   agents: AgentSummary[];
   defaultAgentId: string;
   defaultModelRef: string | null;
+  defaultSkills: string[];
   configuredChannelTypes: string[];
   channelOwners: Record<string, string>;
   channelAccountOwners: Record<string, string>;
@@ -519,9 +521,12 @@ async function buildSnapshotFromConfig(config: AgentConfigDocument, preloadedCha
     channelOwners[channelType] = primaryOwner;
   }
 
-  const defaultModelConfig = (config.agents as AgentsConfig | undefined)?.defaults?.model;
+  const agentsConfigRaw = config.agents as AgentsConfig | undefined;
+  const defaultModelConfig = agentsConfigRaw?.defaults?.model;
   const defaultModelLabel = formatModelLabel(defaultModelConfig);
   const defaultModelRef = resolveModelRef(defaultModelConfig);
+  const defaultSkills = agentsConfigRaw?.defaults?.skills ?? [];
+
   const agents: AgentSummary[] = entries.map((entry) => {
     const explicitModelRef = resolveModelRef(entry.model);
     const modelLabel = formatModelLabel(entry.model) || defaultModelLabel || 'Not configured';
@@ -542,7 +547,7 @@ async function buildSnapshotFromConfig(config: AgentConfigDocument, preloadedCha
       channelTypes: configuredChannels
         .filter((ct) => ownedChannels.has(ct))
         .map((channelType) => toUiChannelType(channelType)),
-      ...(entry.skills?.allowed ? { skills: { allowed: [...entry.skills.allowed] } } : {}),
+      ...(Array.isArray(entry.skills) ? { skills: [...entry.skills] } : {}),
     };
   });
 
@@ -550,6 +555,7 @@ async function buildSnapshotFromConfig(config: AgentConfigDocument, preloadedCha
     agents,
     defaultAgentId,
     defaultModelRef,
+    defaultSkills,
     configuredChannelTypes: configuredChannels.map((channelType) => toUiChannelType(channelType)),
     channelOwners,
     channelAccountOwners,
@@ -720,12 +726,8 @@ export async function updateAgentSkillsAllowed(
     }
 
     const nextEntry: AgentListEntry = { ...entries[index] };
-    if (allowedKeys.length === 0) {
-      delete nextEntry.skills;
-    } else {
-      nextEntry.skills = { allowed: Array.from(new Set(allowedKeys)) };
-    }
-
+    // 文档：[] 是合法值，意为"清空"，不要 delete
+    nextEntry.skills = Array.from(new Set(allowedKeys));
     entries[index] = nextEntry;
 
     config.agents = {

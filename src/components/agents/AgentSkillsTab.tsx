@@ -4,7 +4,6 @@ import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useAgentsStore } from '@/stores/agents';
 import { useSkillsStore } from '@/stores/skills';
-import { computeAgentSkillDefault } from '@electron/utils/agent-skills';
 import type { AgentSummary } from '@/types/agent';
 import type { Skill } from '@/types/skill';
 import { SkillCard } from './SkillCard';
@@ -18,6 +17,7 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
   const allSkills = useSkillsStore((s) => s.skills);
   const fetchSkills = useSkillsStore((s) => s.fetchSkills);
   const updateAgentSkills = useAgentsStore((s) => s.updateAgentSkills);
+  const defaultSkills = useAgentsStore((s) => s.defaultSkills);
   const [pendingDisable, setPendingDisable] = useState<Skill | null>(null);
 
   // Lazy fetch on first mount
@@ -29,14 +29,11 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
 
   const effectiveAllowedKeys = useMemo(() => {
     if (!agent) return [] as string[];
-    const persisted = agent.skills?.allowed;
-    if (persisted) return persisted;
-    return computeAgentSkillDefault({
-      globalEnabledKeys: new Set(allSkills.filter((s) => s.enabled).map((s) => s.id)),
-      allSkillKeys: new Set(allSkills.map((s) => s.id)),
-      coreKeys: new Set(allSkills.filter((s) => s.isCore).map((s) => s.id)),
-    });
-  }, [agent, allSkills]);
+    // agent.skills === undefined → 继承 defaults.skills (OpenClaw 规范)
+    // agent.skills === [] → 显式清空（合法值）
+    if (agent.skills !== undefined) return agent.skills;
+    return defaultSkills;
+  }, [agent, defaultSkills]);
 
   const allowedSet = useMemo(
     () => new Set(effectiveAllowedKeys),

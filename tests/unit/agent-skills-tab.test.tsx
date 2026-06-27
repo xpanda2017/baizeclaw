@@ -4,10 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentSummary } from '@/types/agent';
 import type { Skill } from '@/types/skill';
 
-const { mockSkills, mockUpdateAgentSkills, mockFetchSkills } = vi.hoisted(() => ({
+const { mockSkills, mockUpdateAgentSkills, mockFetchSkills, mockDefaultSkills } = vi.hoisted(() => ({
   mockSkills: [] as Skill[],
   mockUpdateAgentSkills: vi.fn(),
   mockFetchSkills: vi.fn(),
+  mockDefaultSkills: [] as string[],
 }));
 
 vi.mock('@/components/ui/dialog', async () => {
@@ -57,8 +58,11 @@ vi.mock('@/stores/skills', () => ({
 }));
 
 vi.mock('@/stores/agents', () => ({
-  useAgentsStore: (selector: (s: { updateAgentSkills: typeof mockUpdateAgentSkills }) => unknown) =>
-    selector({ updateAgentSkills: mockUpdateAgentSkills }),
+  useAgentsStore: (selector: (s: {
+    updateAgentSkills: typeof mockUpdateAgentSkills;
+    defaultSkills: string[];
+  }) => unknown) =>
+    selector({ updateAgentSkills: mockUpdateAgentSkills, defaultSkills: mockDefaultSkills }),
 }));
 
 import { AgentSkillsTab } from '@/components/agents/AgentSkillsTab';
@@ -104,6 +108,7 @@ describe('AgentSkillsTab', () => {
     mockSkills.length = 0;
     mockUpdateAgentSkills.mockReset();
     mockFetchSkills.mockReset();
+    mockDefaultSkills.length = 0;
   });
 
   it('renders all available skills (not just allowed ones)', () => {
@@ -112,7 +117,7 @@ describe('AgentSkillsTab', () => {
       makeSkill({ id: 'b', enabled: true }),
       makeSkill({ id: 'c', isCore: true }),
     );
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['a', 'c'] } })} />);
+    render(<AgentSkillsTab agent={makeAgent({ skills: ['a', 'c'] })} />);
     expect(screen.getAllByTestId('agent-skill-card')).toHaveLength(3);
     expect(screen.getAllByTestId('agent-skill-switch').length).toBeGreaterThanOrEqual(3);
   });
@@ -122,7 +127,7 @@ describe('AgentSkillsTab', () => {
       makeSkill({ id: 'a', enabled: true }),
       makeSkill({ id: 'b', enabled: true }),
     );
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['a'] } })} />);
+    render(<AgentSkillsTab agent={makeAgent({ skills: ['a'] })} />);
     const cardA = findCardBySkillId('a');
     const cardB = findCardBySkillId('b');
     const swA = within(cardA).getByTestId('agent-skill-switch');
@@ -135,7 +140,7 @@ describe('AgentSkillsTab', () => {
     const user = userEvent.setup();
     mockUpdateAgentSkills.mockResolvedValue(undefined);
     mockSkills.push(makeSkill({ id: 'a', enabled: true }));
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: [] } })} />);
+    render(<AgentSkillsTab agent={makeAgent({ skills: [] })} />);
     const card = findCardBySkillId('a');
     const sw = within(card).getByTestId('agent-skill-switch');
     await user.click(sw);
@@ -147,7 +152,7 @@ describe('AgentSkillsTab', () => {
     const user = userEvent.setup();
     mockUpdateAgentSkills.mockResolvedValue(undefined);
     mockSkills.push(makeSkill({ id: 'a', enabled: true }));
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['a'] } })} />);
+    render(<AgentSkillsTab agent={makeAgent({ skills: ['a'] })} />);
     const card = findCardBySkillId('a');
     const sw = within(card).getByTestId('agent-skill-switch');
     await user.click(sw);
@@ -160,7 +165,7 @@ describe('AgentSkillsTab', () => {
     const user = userEvent.setup();
     mockUpdateAgentSkills.mockResolvedValue(undefined);
     mockSkills.push(makeSkill({ id: 'core', isCore: true, name: 'Core Skill' }));
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['core'] } })} />);
+    render(<AgentSkillsTab agent={makeAgent({ skills: ['core'] })} />);
     const card = findCardBySkillId('core');
     const sw = within(card).getByTestId('agent-skill-switch');
     await user.click(sw);
@@ -173,7 +178,7 @@ describe('AgentSkillsTab', () => {
     const user = userEvent.setup();
     mockUpdateAgentSkills.mockResolvedValue(undefined);
     mockSkills.push(makeSkill({ id: 'core', isCore: true, name: 'Core Skill' }));
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['core'] } })} />);
+    render(<AgentSkillsTab agent={makeAgent({ skills: ['core'] })} />);
     const card = findCardBySkillId('core');
     const sw = within(card).getByTestId('agent-skill-switch');
     await user.click(sw);
@@ -190,7 +195,7 @@ describe('AgentSkillsTab', () => {
     const user = userEvent.setup();
     mockUpdateAgentSkills.mockResolvedValue(undefined);
     mockSkills.push(makeSkill({ id: 'core', isCore: true, name: 'Core Skill' }));
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['core'] } })} />);
+    render(<AgentSkillsTab agent={makeAgent({ skills: ['core'] })} />);
     const card = findCardBySkillId('core');
     const sw = within(card).getByTestId('agent-skill-switch');
     await user.click(sw);
@@ -202,12 +207,15 @@ describe('AgentSkillsTab', () => {
     });
   });
 
-  it('uses smart-default when skills.allowed is absent', () => {
+  it('inherits from defaults.skills when agent.skills is undefined', () => {
+    // 模拟 store 中 defaultSkills = ['a', 'b']
+    mockDefaultSkills.push('a', 'b');
     mockSkills.push(
       makeSkill({ id: 'a', enabled: true }),
-      makeSkill({ id: 'b', enabled: false, isCore: true }),
-      makeSkill({ id: 'c', enabled: false }),
+      makeSkill({ id: 'b', enabled: true }),
+      makeSkill({ id: 'c', enabled: true }),
     );
+    // agent.skills 未传（undefined） → 继承 defaults
     render(<AgentSkillsTab agent={makeAgent()} />);
     expect(screen.getAllByTestId('agent-skill-card')).toHaveLength(3);
     const cardA = findCardBySkillId('a');
@@ -224,8 +232,26 @@ describe('AgentSkillsTab', () => {
     );
   });
 
+  it('respects explicit empty skills array (no inheritance from defaults)', () => {
+    // 即使 defaultSkills 有 'a'，agent.skills=[] 显式清空（合法值）
+    mockDefaultSkills.push('a', 'b');
+    mockSkills.push(
+      makeSkill({ id: 'a', enabled: true }),
+      makeSkill({ id: 'b', enabled: true }),
+    );
+    render(<AgentSkillsTab agent={makeAgent({ skills: [] })} />);
+    const cardA = findCardBySkillId('a');
+    const cardB = findCardBySkillId('b');
+    expect(within(cardA).getByTestId('agent-skill-switch').getAttribute('data-state')).toBe(
+      'unchecked',
+    );
+    expect(within(cardB).getByTestId('agent-skill-switch').getAttribute('data-state')).toBe(
+      'unchecked',
+    );
+  });
+
   it('renders empty state when allSkills is empty', () => {
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['a'] } })} />);
+    render(<AgentSkillsTab agent={makeAgent({ skills: ['a'] })} />);
     expect(screen.getByText(/No skills configured/i)).toBeTruthy();
   });
 
@@ -244,7 +270,7 @@ describe('AgentSkillsTab', () => {
       makeSkill({ id: 'c', name: 'Charlie' }),
       makeSkill({ id: 'd', name: 'Delta' }),
     );
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['b', 'd'] } })} />);
+    render(<AgentSkillsTab agent={makeAgent({ skills: ['b', 'd'] })} />);
     const cards = screen.getAllByTestId('agent-skill-card');
     const order = cards.map((el) => el.getAttribute('data-skill-id'));
     expect(order).toEqual(['b', 'd', 'a', 'c']);
@@ -262,7 +288,7 @@ describe('AgentSkillsTab', () => {
       makeSkill({ id: 'c', name: 'Charlie' }),
       makeSkill({ id: 'd', name: 'Delta' }),
     );
-    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['b', 'd'] } })} />);
+    render(<AgentSkillsTab agent={makeAgent({ skills: ['b', 'd'] })} />);
 
     const orderBefore = screen
       .getAllByTestId('agent-skill-card')
@@ -295,7 +321,7 @@ describe('AgentSkillsTab', () => {
     // agent1: allowed=['b', 'd'] → 顺序 [b, d, a, c]
     const { rerender } = render(
       <AgentSkillsTab
-        agent={makeAgent({ id: 'agent1', skills: { allowed: ['b', 'd'] } })}
+        agent={makeAgent({ id: 'agent1', skills: ['b', 'd'] })}
       />,
     );
     expect(
@@ -307,7 +333,7 @@ describe('AgentSkillsTab', () => {
     // 切换到 agent2: allowed=['a', 'c'] → 顺序应变为 [a, c, b, d]
     rerender(
       <AgentSkillsTab
-        agent={makeAgent({ id: 'agent2', skills: { allowed: ['a', 'c'] } })}
+        agent={makeAgent({ id: 'agent2', skills: ['a', 'c'] })}
       />,
     );
     expect(

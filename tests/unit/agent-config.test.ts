@@ -578,7 +578,7 @@ describe('agent config lifecycle', () => {
       await rm(testUserData, { recursive: true, force: true });
     });
 
-    it('writes skills.allowed into the agent entry', async () => {
+    it('writes skills into the agent entry', async () => {
       await writeOpenClawJson({
         agents: {
           list: [
@@ -592,14 +592,14 @@ describe('agent config lifecycle', () => {
       const snapshot = await updateAgentSkillsAllowed('test3', ['web-search', 'pdf']);
 
       const test3 = snapshot.agents.find((a) => a.id === 'test3');
-      expect(test3?.skills).toEqual({ allowed: ['web-search', 'pdf'] });
+      expect(test3?.skills).toEqual(['web-search', 'pdf']);
     });
 
-    it('removes skills.allowed when allowed array is empty', async () => {
+    it('keeps explicit empty skills array (does not delete the field)', async () => {
       await writeOpenClawJson({
         agents: {
           list: [
-            { id: 'main', name: 'Main', default: true, skills: { allowed: ['old'] } },
+            { id: 'main', name: 'Main', default: true, skills: ['old'] },
           ],
         },
       });
@@ -607,14 +607,15 @@ describe('agent config lifecycle', () => {
       const { updateAgentSkillsAllowed } = await import('@electron/utils/agent-config');
       const snapshot = await updateAgentSkillsAllowed('main', []);
 
-      expect(snapshot.agents.find((a) => a.id === 'main')?.skills).toBeUndefined();
+      // 文档：[] 是合法值，意为"清空"，不要 delete
+      expect(snapshot.agents.find((a) => a.id === 'main')?.skills).toEqual([]);
     });
 
-    it('overwrites existing skills.allowed', async () => {
+    it('overwrites existing skills', async () => {
       await writeOpenClawJson({
         agents: {
           list: [
-            { id: 'main', name: 'Main', default: true, skills: { allowed: ['old1', 'old2'] } },
+            { id: 'main', name: 'Main', default: true, skills: ['old1', 'old2'] },
           ],
         },
       });
@@ -622,7 +623,7 @@ describe('agent config lifecycle', () => {
       const { updateAgentSkillsAllowed } = await import('@electron/utils/agent-config');
       const snapshot = await updateAgentSkillsAllowed('main', ['new1']);
 
-      expect(snapshot.agents.find((a) => a.id === 'main')?.skills).toEqual({ allowed: ['new1'] });
+      expect(snapshot.agents.find((a) => a.id === 'main')?.skills).toEqual(['new1']);
     });
 
     it('throws when agent id does not exist', async () => {
