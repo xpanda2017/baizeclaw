@@ -61,7 +61,8 @@
         "selectedCount": "{{selected}} / {{total}} を選択中",
         "saveFailed": "保存に失敗しました：{{message}}",
         "removeFailed": "スキルの削除に失敗しました：{{message}}",
-        "allCategories": "すべて"
+        "allCategories": "すべて",
+        "toggleSwitch": "スキルを切り替え「{{name}}」"
     },
     "filePreview": {
         "tabs": {

@@ -61,7 +61,8 @@
         "selectedCount": "{{selected}} of {{total}} selected",
         "saveFailed": "Save failed: {{message}}",
         "removeFailed": "Failed to remove skill: {{message}}",
-        "allCategories": "All"
+        "allCategories": "All",
+        "toggleSwitch": "Toggle skill {{name}}"
     },
     "filePreview": {
         "tabs": {

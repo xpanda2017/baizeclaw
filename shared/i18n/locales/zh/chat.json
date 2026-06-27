@@ -61,7 +61,8 @@
         "selectedCount": "已选 {{selected}} / {{total}}",
         "saveFailed": "保存失败：{{message}}",
         "removeFailed": "移除技能失败：{{message}}",
-        "allCategories": "全部"
+        "allCategories": "全部",
+        "toggleSwitch": "切换技能「{{name}}」"
     },
     "filePreview": {
         "tabs": {

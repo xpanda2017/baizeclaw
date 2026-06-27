@@ -61,7 +61,8 @@
         "selectedCount": "Выбрано {{selected}} из {{total}}",
         "saveFailed": "Не удалось сохранить: {{message}}",
         "removeFailed": "Не удалось удалить навык: {{message}}",
-        "allCategories": "Все"
+        "allCategories": "Все",
+        "toggleSwitch": "Переключить навык «{{name}}»"
     },
     "filePreview": {
         "tabs": {
