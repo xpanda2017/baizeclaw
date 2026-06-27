@@ -43,18 +43,28 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
     [effectiveAllowedKeys],
   );
 
+  // Lock "initial allowlist snapshot" used for sorting. The snapshot only
+  // resets when the agent changes (agent.id differs), so toggling a Switch
+  // does NOT re-sort the list — only the agent context switch does.
+  // We use useMemo keyed on agent?.id so the cached `effectiveAllowedKeys`
+  // value is frozen between agent switches. Toggling a Switch does not
+  // change agent?.id nor allSkills, so the snapshot stays cached.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional freeze on agent.id
+  const sortSnapshotKeys = useMemo(() => effectiveAllowedKeys, [agent?.id]);
+
   const sortedSkills = useMemo(() => {
+    const sortSet = new Set(sortSnapshotKeys);
     const allowed: Skill[] = [];
     const notAllowed: Skill[] = [];
     for (const skill of allSkills) {
-      if (allowedSet.has(skill.id)) {
+      if (sortSet.has(skill.id)) {
         allowed.push(skill);
       } else {
         notAllowed.push(skill);
       }
     }
     return [...allowed, ...notAllowed];
-  }, [allSkills, allowedSet]);
+  }, [allSkills, sortSnapshotKeys]);
 
   const handleToggle = async (skill: Skill, nextEnabled: boolean) => {
     if (!agent) return;

@@ -235,7 +235,7 @@ describe('AgentSkillsTab', () => {
     expect(screen.getByText(/No skills configured/i)).toBeTruthy();
   });
 
-  it('sorts enabled skills before disabled ones (allowlist first)', () => {
+  it('sorts enabled skills before disabled ones on initial load', () => {
     // allSkills 顺序：a (普通, 不在 allowed), b (普通, 在 allowed), c (普通, 不在 allowed), d (普通, 在 allowed)
     // 期望渲染顺序：b, d, a, c（先 allowed 再 notAllowed）
     mockSkills.push(
@@ -248,5 +248,72 @@ describe('AgentSkillsTab', () => {
     const cards = screen.getAllByTestId('agent-skill-card');
     const order = cards.map((el) => el.getAttribute('data-skill-id'));
     expect(order).toEqual(['b', 'd', 'a', 'c']);
+  });
+
+  it('does not re-sort when a skill is toggled (within same agent)', async () => {
+    // 初始 allowed=['b', 'd'] → 顺序 [b, d, a, c]
+    // toggle 'a' 后（点击 Switch），即使 updateAgentSkills 让 allowed 变为 ['a','b','d']
+    // 顺序仍应保持 [b, d, a, c]，因为排序基于初始 allowlist 快照
+    const user = userEvent.setup();
+    mockUpdateAgentSkills.mockResolvedValue(undefined);
+    mockSkills.push(
+      makeSkill({ id: 'a', name: 'Alpha' }),
+      makeSkill({ id: 'b', name: 'Bravo' }),
+      makeSkill({ id: 'c', name: 'Charlie' }),
+      makeSkill({ id: 'd', name: 'Delta' }),
+    );
+    render(<AgentSkillsTab agent={makeAgent({ skills: { allowed: ['b', 'd'] } })} />);
+
+    const orderBefore = screen
+      .getAllByTestId('agent-skill-card')
+      .map((el) => el.getAttribute('data-skill-id'));
+    expect(orderBefore).toEqual(['b', 'd', 'a', 'c']);
+
+    // toggle 'a' to enabled（点击 'a' 的 Switch）
+    const cardA = screen
+      .getAllByTestId('agent-skill-card')
+      .find((el) => el.getAttribute('data-skill-id') === 'a');
+    expect(cardA).toBeDefined();
+    const switchA = within(cardA!).getByTestId('agent-skill-switch');
+    await user.click(switchA);
+
+    // 顺序仍应是初始的 [b, d, a, c]（即使 updateAgentSkills 已调用）
+    const orderAfter = screen
+      .getAllByTestId('agent-skill-card')
+      .map((el) => el.getAttribute('data-skill-id'));
+    expect(orderAfter).toEqual(['b', 'd', 'a', 'c']);
+  });
+
+  it('re-sorts when switching to a different agent', () => {
+    mockSkills.push(
+      makeSkill({ id: 'a', name: 'Alpha' }),
+      makeSkill({ id: 'b', name: 'Bravo' }),
+      makeSkill({ id: 'c', name: 'Charlie' }),
+      makeSkill({ id: 'd', name: 'Delta' }),
+    );
+
+    // agent1: allowed=['b', 'd'] → 顺序 [b, d, a, c]
+    const { rerender } = render(
+      <AgentSkillsTab
+        agent={makeAgent({ id: 'agent1', skills: { allowed: ['b', 'd'] } })}
+      />,
+    );
+    expect(
+      screen
+        .getAllByTestId('agent-skill-card')
+        .map((el) => el.getAttribute('data-skill-id')),
+    ).toEqual(['b', 'd', 'a', 'c']);
+
+    // 切换到 agent2: allowed=['a', 'c'] → 顺序应变为 [a, c, b, d]
+    rerender(
+      <AgentSkillsTab
+        agent={makeAgent({ id: 'agent2', skills: { allowed: ['a', 'c'] } })}
+      />,
+    );
+    expect(
+      screen
+        .getAllByTestId('agent-skill-card')
+        .map((el) => el.getAttribute('data-skill-id')),
+    ).toEqual(['a', 'c', 'b', 'd']);
   });
 });
