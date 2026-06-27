@@ -120,7 +120,7 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
             name: pendingDisable?.name ?? '',
           },
         )}
-        confirmLabel={t('agentSkills.deleteConfirmTitle', 'Delete')}
+        confirmLabel={t('agentSkills.deleteConfirmAction', 'Delete')}
         cancelLabel={t('common.cancel', 'Cancel')}
         variant="destructive"
         onCancel={() => setPendingDisable(null)}

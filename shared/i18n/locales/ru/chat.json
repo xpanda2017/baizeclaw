@@ -51,19 +51,15 @@
     },
     "agentSkills": {
         "tabTitle": "Навыки · {{name}}",
-        "addButton": "Добавить навык",
         "emptyState": "Для этого цифрового сотрудника не настроено ни одного навыка",
         "coreLocked": "Системный навык — для удаления требуется подтверждение",
         "deleteConfirmTitle": "Удалить системный навык",
         "deleteConfirmBody": "«{{name}}» — системный навык, необходимый для работы. Удалить его?",
+        "deleteConfirmAction": "Удалить",
         "removed": "Навык «{{name}}» удалён",
         "added": "Навык «{{name}}» добавлен",
         "addFailed": "Не удалось добавить навык: {{message}}",
-        "dialogTitle": "Добавить навыки для {{name}}",
-        "selectedCount": "Выбрано {{selected}} из {{total}}",
-        "saveFailed": "Не удалось сохранить: {{message}}",
         "removeFailed": "Не удалось удалить навык: {{message}}",
-        "allCategories": "Все",
         "toggleSwitch": "Переключить навык «{{name}}»"
     },
     "filePreview": {

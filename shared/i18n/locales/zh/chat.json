@@ -51,19 +51,15 @@
     },
     "agentSkills": {
         "tabTitle": "技能 · {{name}}",
-        "addButton": "添加技能",
         "emptyState": "该数字员工暂未配置任何技能",
         "coreLocked": "系统核心技能，删除需确认",
         "deleteConfirmTitle": "删除核心技能",
         "deleteConfirmBody": "核心技能「{{name}}」对系统运行至关重要，确定要删除吗？",
+        "deleteConfirmAction": "删除",
         "removed": "已移除技能「{{name}}」",
         "added": "已添加技能「{{name}}」",
         "addFailed": "添加技能失败：{{message}}",
-        "dialogTitle": "为「{{name}}」添加技能",
-        "selectedCount": "已选 {{selected}} / {{total}}",
-        "saveFailed": "保存失败：{{message}}",
         "removeFailed": "移除技能失败：{{message}}",
-        "allCategories": "全部",
         "toggleSwitch": "切换技能「{{name}}」"
     },
     "filePreview": {
