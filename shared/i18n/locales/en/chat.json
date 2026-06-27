@@ -57,6 +57,8 @@
         "deleteConfirmTitle": "Delete core skill",
         "deleteConfirmBody": "「{{name}}」 is a core skill critical to the system. Remove it anyway?",
         "removed": "Removed skill 「{{name}}」",
+        "added": "Added skill {{name}}",
+        "addFailed": "Failed to add skill: {{message}}",
         "dialogTitle": "Add skills for {{name}}",
         "selectedCount": "{{selected}} of {{total}} selected",
         "saveFailed": "Save failed: {{message}}",

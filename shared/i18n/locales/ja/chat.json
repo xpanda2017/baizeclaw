@@ -57,6 +57,8 @@
         "deleteConfirmTitle": "コアスキルを削除",
         "deleteConfirmBody": "「{{name}}」はシステムに必要なコアスキルです。本当に削除しますか？",
         "removed": "スキル「{{name}}」を削除しました",
+        "added": "スキル「{{name}}」を追加しました",
+        "addFailed": "スキルの追加に失敗しました：{{message}}",
         "dialogTitle": "「{{name}}」にスキルを追加",
         "selectedCount": "{{selected}} / {{total}} を選択中",
         "saveFailed": "保存に失敗しました：{{message}}",

@@ -1,15 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useAgentsStore } from '@/stores/agents';
 import { useSkillsStore } from '@/stores/skills';
 import { computeAgentSkillDefault } from '@electron/utils/agent-skills';
 import type { AgentSummary } from '@/types/agent';
 import type { Skill } from '@/types/skill';
-import { ManageAgentSkillsDialog } from './ManageAgentSkillsDialog';
 import { SkillCard } from './SkillCard';
 
 export interface AgentSkillsTabProps {
@@ -21,8 +18,7 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
   const allSkills = useSkillsStore((s) => s.skills);
   const fetchSkills = useSkillsStore((s) => s.fetchSkills);
   const updateAgentSkills = useAgentsStore((s) => s.updateAgentSkills);
-  const [addOpen, setAddOpen] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState<Skill | null>(null);
+  const [pendingDisable, setPendingDisable] = useState<Skill | null>(null);
 
   // Lazy fetch on first mount
   useMemo(() => {
@@ -42,36 +38,49 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
     });
   }, [agent, allSkills]);
 
-  const allowedSkills = useMemo(
-    () => allSkills.filter((s) => effectiveAllowedKeys.includes(s.id)),
-    [allSkills, effectiveAllowedKeys],
+  const allowedSet = useMemo(
+    () => new Set(effectiveAllowedKeys),
+    [effectiveAllowedKeys],
   );
 
-  const handleDeleteRequest = (skill: Skill) => {
-    if (skill.isCore) {
-      setPendingDelete(skill);
+  const handleToggle = async (skill: Skill, nextEnabled: boolean) => {
+    if (!agent) return;
+    // Disabling a core skill requires explicit confirmation
+    if (!nextEnabled && skill.isCore) {
+      setPendingDisable(skill);
       return;
     }
-    void performDelete(skill);
+    await performToggle(skill, nextEnabled);
   };
 
-  const performDelete = async (skill: Skill) => {
+  const performToggle = async (skill: Skill, nextEnabled: boolean) => {
     if (!agent) return;
-    const nextKeys = effectiveAllowedKeys.filter((k) => k !== skill.id);
+    const nextKeys = nextEnabled
+      ? Array.from(new Set([...effectiveAllowedKeys, skill.id]))
+      : effectiveAllowedKeys.filter((k) => k !== skill.id);
     try {
       await updateAgentSkills(agent.id, nextKeys);
-      toast.success(t('agentSkills.removed', 'Removed skill {{name}}', { name: skill.name }));
+      toast.success(
+        nextEnabled
+          ? t('agentSkills.added', 'Added skill {{name}}', { name: skill.name })
+          : t('agentSkills.removed', 'Removed skill {{name}}', { name: skill.name }),
+      );
     } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
       toast.error(
-        t('agentSkills.removeFailed', 'Failed to remove skill: {{message}}', {
-          message: error instanceof Error ? error.message : String(error),
-        }),
+        nextEnabled
+          ? t('agentSkills.addFailed', 'Failed to add skill: {{message}}', { message })
+          : t('agentSkills.removeFailed', 'Failed to remove skill: {{message}}', { message }),
       );
     }
   };
 
   if (!agent) {
-    return <div className="p-6 text-sm text-muted-foreground">{t('agentSkills.emptyState', 'No skills configured for this agent')}</div>;
+    return (
+      <div className="p-6 text-sm text-muted-foreground">
+        {t('agentSkills.emptyState', 'No skills configured for this agent')}
+      </div>
+    );
   }
 
   return (
@@ -80,53 +89,45 @@ export function AgentSkillsTab({ agent }: AgentSkillsTabProps) {
         <h2 className="truncate text-sm font-semibold">
           {t('agentSkills.tabTitle', `Skills · {{name}}`, { name: agent.name })}
         </h2>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setAddOpen(true)}
-          data-testid="agent-skills-add"
-          aria-label={t('agentSkills.addButton', 'Add skill')}
-        >
-          <Plus className="mr-1 h-3.5 w-3.5" />
-          {t('agentSkills.addButton', 'Add skill')}
-        </Button>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        {allowedSkills.length === 0 ? (
+        {allSkills.length === 0 ? (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
             {t('agentSkills.emptyState', 'No skills configured for this agent')}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {allowedSkills.map((skill) => (
-              <SkillCard key={skill.id} skill={skill} onDelete={handleDeleteRequest} />
+            {allSkills.map((skill) => (
+              <SkillCard
+                key={skill.id}
+                skill={skill}
+                enabled={allowedSet.has(skill.id)}
+                onToggle={(next) => handleToggle(skill, next)}
+              />
             ))}
           </div>
         )}
       </div>
 
-      <ManageAgentSkillsDialog
-        open={addOpen}
-        agent={agent}
-        initialAllowed={effectiveAllowedKeys}
-        onClose={() => setAddOpen(false)}
-      />
-
       <ConfirmDialog
-        open={pendingDelete !== null}
+        open={pendingDisable !== null}
         title={t('agentSkills.deleteConfirmTitle', 'Delete core skill')}
-        message={t('agentSkills.deleteConfirmBody', `Core skill {{name}} is critical. Remove it anyway?`, {
-          name: pendingDelete?.name ?? '',
-        })}
+        message={t(
+          'agentSkills.deleteConfirmBody',
+          `Core skill {{name}} is critical. Remove it anyway?`,
+          {
+            name: pendingDisable?.name ?? '',
+          },
+        )}
         confirmLabel={t('agentSkills.deleteConfirmTitle', 'Delete')}
         cancelLabel={t('common.cancel', 'Cancel')}
         variant="destructive"
-        onCancel={() => setPendingDelete(null)}
+        onCancel={() => setPendingDisable(null)}
         onConfirm={async () => {
-          if (pendingDelete) {
-            await performDelete(pendingDelete);
-            setPendingDelete(null);
+          if (pendingDisable) {
+            await performToggle(pendingDisable, false);
+            setPendingDisable(null);
           }
         }}
       />

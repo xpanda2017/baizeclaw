@@ -57,6 +57,8 @@
         "deleteConfirmTitle": "Удалить системный навык",
         "deleteConfirmBody": "«{{name}}» — системный навык, необходимый для работы. Удалить его?",
         "removed": "Навык «{{name}}» удалён",
+        "added": "Навык «{{name}}» добавлен",
+        "addFailed": "Не удалось добавить навык: {{message}}",
         "dialogTitle": "Добавить навыки для {{name}}",
         "selectedCount": "Выбрано {{selected}} из {{total}}",
         "saveFailed": "Не удалось сохранить: {{message}}",

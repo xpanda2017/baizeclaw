@@ -57,6 +57,8 @@
         "deleteConfirmTitle": "删除核心技能",
         "deleteConfirmBody": "核心技能「{{name}}」对系统运行至关重要，确定要删除吗？",
         "removed": "已移除技能「{{name}}」",
+        "added": "已添加技能「{{name}}」",
+        "addFailed": "添加技能失败：{{message}}",
         "dialogTitle": "为「{{name}}」添加技能",
         "selectedCount": "已选 {{selected}} / {{total}}",
         "saveFailed": "保存失败：{{message}}",
